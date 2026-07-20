@@ -1,5 +1,9 @@
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+
+class TaskInput(BaseModel):
+    title: str
 
 app = FastAPI(title="Task API", description="A simple to-do list API", version= "1.0")
 
@@ -45,3 +49,25 @@ def create_task(body: dict):
     new_task = {"id": next_task_id(), "title": title, "done": False}
     tasks.append(new_task)
     return new_task
+
+# Stage 4: 
+@app.put("/tasks/{id}")
+def update_task(id: int, body: TaskInput):
+    title = body.title.strip()
+    if not title:
+        return JSONResponse(status_code=400, content={"error": "title is required and cannot be empty"})
+    
+    for task in tasks:
+        if task["id"] == id:
+            task["title"] = title
+            return task
+    return JSONResponse(status_code=404, content={"error": f"Task {id} not found"})
+
+
+@app.delete("/tasks/{id}", status_code=204)
+def delete_task(id: int):
+    for i, task in enumerate(tasks):
+        if task["id"] == id:
+            tasks.pop(i)
+            return
+    return JSONResponse(status_code=404, content={"error": f"Task {id} not found"})
