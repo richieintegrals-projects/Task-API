@@ -32,3 +32,16 @@ def get_task(id: int):
         if task["id"] == id:
             return task
     return JSONResponse(status_code=404, content={"error": f"Task{id} not found"})
+
+
+# Stage 3 — Create: POST a new task 
+
+@app.post("/tasks", status_code=201)
+def create_task(body: dict):
+    title = body.get("title", "").strip()
+    if not title:
+        return JSONResponse(status_code=400, content={"error": "title is required and cannot be empty"})
+    
+    new_task = {"id": next_task_id(), "title": title, "done": False}
+    tasks.append(new_task)
+    return new_task
