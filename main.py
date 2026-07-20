@@ -25,12 +25,12 @@ def root():
 def health():
     return{"status": "ok"}
 
-@app.get("/tasks")
+@app.get("/tasks", summary="List all tasks", description="Returns the full list of tasks in memory.")
 def get_tasks():
     return tasks
 
 
-@app.get("/tasks/{id}")
+@app.get("/tasks/{id}", summary="Get a single task", description="Returns one task by its ID. Returns 404 if the task does not exist.")
 def get_task(id: int):
     for task in tasks:
         if task["id"] == id:
@@ -40,7 +40,7 @@ def get_task(id: int):
 
 # Stage 3 — Create: POST a new task 
 
-@app.post("/tasks", status_code=201)
+@app.post("/tasks", status_code=201, summary="Create a task", description="Creates a new task. Requires a non-empty title. Returns 400 if title is missing or empty.")
 def create_task(body: dict):
     title = body.get("title", "").strip()
     if not title:
@@ -51,7 +51,7 @@ def create_task(body: dict):
     return new_task
 
 # Stage 4: 
-@app.put("/tasks/{id}")
+@app.put("/tasks/{id}", summary="Update a task", description="Updates the title of an existing task. Returns 404 if not found, 400 if title is empty.")
 def update_task(id: int, body: TaskInput):
     title = body.title.strip()
     if not title:
@@ -64,7 +64,7 @@ def update_task(id: int, body: TaskInput):
     return JSONResponse(status_code=404, content={"error": f"Task {id} not found"})
 
 
-@app.delete("/tasks/{id}", status_code=204)
+@app.delete("/tasks/{id}", status_code=204, summary="Delete a task", description="Deletes a task by ID. Returns 204 on success, 404 if not found.")
 def delete_task(id: int):
     for i, task in enumerate(tasks):
         if task["id"] == id:
